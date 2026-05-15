@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ASKA Dairy | Dashboard</title>
+    <link rel="stylesheet" href="buffalo.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="dashboard-container">
+        <nav class="nav-bar">
+            <a href="index.html" class="nav-link active">Daily Records</a>
+            <a href="registry.html" class="nav-link">Buffalo Registry</a>
+        </nav>
+
+        <header class="main-header">
+            <h1>ASKA Dairy Management</h1>
+            <p>Daily Insemination & Birth Tracking</p>
+        </header>
+
+        <section class="card entry-section">
+            <div class="card-title">Add Daily Record</div>
+            <div class="form-grid">
+                <div class="input-box">
+                    <label>Select Buffalo</label>
+                    <select id="newName" onchange="autoPopulateInsurance()">
+                        <option value="">-- Choose Buffalo --</option>
+                    </select>
+                </div>
+                <div class="input-box">
+                    <label>Insurance No.</label>
+                    <input type="text" id="newInsurance" readonly class="locked-field">
+                </div>
+                <div class="input-box">
+                    <label>Insemination Date</label>
+                    <input type="date" id="newInsemination">
+                </div>
+                <div class="input-box">
+                    <label>Birth Date</label>
+                    <input type="date" id="newBirth">
+                </div>
+                <div class="checkbox-box">
+                    <label>Success</label>
+                    <input type="checkbox" id="newSuccess">
+                </div>
+                <button onclick="addRow()" class="btn-add">Save Entry</button>
+            </div>
+        </section>
+
+        <section class="list-section">
+            <div class="card-title">Active Tracking Records</div>
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Buffalo Name</th>
+                            <th>Insemination</th>
+                            <th>Birth Date</th>
+                            <th>Days Elapsed</th>
+                            <th>Insurance</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tableBody"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="list-section" style="margin-top: 50px;">
+            <div class="card-title" style="color: #ef4444;">Pending Animals (Not Yet Tracked)</div>
+            <div class="table-wrapper">
+                <table class="pending-table">
+                    <thead>
+                        <tr>
+                            <th>Buffalo Name</th>
+                            <th>Insurance No</th>
+                            <th>Current Status</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="pendingBody"></tbody>
+                </table>
+            </div>
+        </section>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+        import { getFirestore, collection, addDoc, onSnapshot, doc, updateDoc, deleteDoc, query, orderBy } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyBUUqTkvWTVv_w2yWZ4KRajTnfC7YyxE14",
+            authDomain: "aska-dairy.firebaseapp.com",
+            projectId: "aska-dairy",
+            storageBucket: "aska-dairy.firebasestorage.app",
+            messagingSenderId: "342957872934",
+            appId: "1:342957872934:web:b59ffb46273d4d9bf6d3e7"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+
+        // Exporting functions for global access
+        window.db = db;
+        window.dbFunctions = { collection, addDoc, onSnapshot, doc, updateDoc, deleteDoc, query, orderBy };
+
+        // Loading External Business Logic
+        const script = document.createElement('script');
+        script.src = "buffalo.js";
+        document.body.appendChild(script);
+    </script>
+</body>
+</html>

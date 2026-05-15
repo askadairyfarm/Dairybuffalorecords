@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ASKA Dairy | Registry</title>
+    <link rel="stylesheet" href="buffalo.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+<div class="dashboard-container">
+    <nav class="nav-bar">
+        <a href="index.html" class="nav-link">Daily Records</a>
+        <a href="registry.html" class="nav-link active">Buffalo Registry</a>
+    </nav>
+
+    <header class="main-header">
+        <h1>Buffalo Master List</h1>
+        <p>Register and Manage Your Livestock</p>
+    </header>
+
+    <section class="card">
+        <div class="card-title">Register Buffalo</div>
+        <div class="form-grid">
+            <div class="input-box"><label>Name</label><input type="text" id="regName"></div>
+            <div class="input-box"><label>Insurance No</label><input type="text" id="regInsurance"></div>
+            <button onclick="addRegistry()" class="btn-add">Add to Master List</button>
+        </div>
+    </section>
+
+    <div class="table-wrapper">
+        <table>
+            <thead><tr><th>Name</th><th>Insurance No</th><th>Actions</th></tr></thead>
+            <tbody id="registryBody"></tbody>
+        </table>
+    </div>
+</div>
+
+<script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+    import { getFirestore, collection, addDoc, onSnapshot, doc, updateDoc, deleteDoc, query, orderBy } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+
+    const firebaseConfig = {
+        apiKey: "AIzaSyBUUqTkvWTVv_w2yWZ4KRajTnfC7YyxE14",
+        authDomain: "aska-dairy.firebaseapp.com",
+        projectId: "aska-dairy",
+        storageBucket: "aska-dairy.firebasestorage.app",
+        messagingSenderId: "342957872934",
+        appId: "1:342957872934:web:b59ffb46273d4d9bf6d3e7"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+    const regColl = collection(db, "buffalo_registry");
+
+    onSnapshot(query(regColl, orderBy("name")), (snapshot) => {
+        const body = document.getElementById('registryBody');
+        body.innerHTML = "";
+        snapshot.forEach((d) => {
+            const data = d.data();
+            const id = d.id;
+            const row = document.createElement('tr');
+            row.setAttribute('data-id', id);
+            row.innerHTML = `
+                <td><input type="text" value="${data.name}" readonly class="reg-input"></td>
+                <td><input type="text" value="${data.insurance}" readonly class="reg-input"></td>
+                <td>
+                    <button class="btn-edit" onclick="toggleEditReg(this)">Edit</button>
+                    <button class="btn-delete" onclick="deleteReg('${id}', '${data.name}')">Remove</button>
+                </td>`;
+            body.appendChild(row);
+        });
+    });
+
+    window.addRegistry = async () => {
+        const name = document.getElementById('regName').value;
+        const insurance = document.getElementById('regInsurance').value;
+        if(!name || !insurance) return alert("Fill all fields");
+        await addDoc(regColl, { name, insurance });
+        document.getElementById('regName').value = ""; document.getElementById('regInsurance').value = "";
+    };
+
+    window.deleteReg = async (id, name) => {
+        if(confirm(`Delete ${name} from Master List?`)) await deleteDoc(doc(db, "buffalo_registry", id));
+    };
+
+    window.toggleEditReg = async (btn) => {
+        const row = btn.parentElement.parentElement;
+        const id = row.getAttribute('data-id');
+        const inputs = row.querySelectorAll('input');
+        if (btn.innerText === "Save") {
+            if(confirm("Save changes?")) {
+                await updateDoc(doc(db, "buffalo_registry", id), { name: inputs[0].value, insurance: inputs[1].value });
+                btn.innerText = "Edit"; inputs.forEach(i => i.setAttribute('readonly', true));
+            }
+        } else {
+            inputs.forEach(i => i.removeAttribute('readonly')); inputs[0].focus(); btn.innerText = "Save";
+        }
+    };
+</script>
+</body>
+</html>
